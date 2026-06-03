@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dataset{% endblock %}
+{% block content %}
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+    <h2 class="card-title" style="margin-bottom: 0;">Dataset</h2>
+    {% if tasks|length > 1 %}
+    <form method="GET" action="{{ url_for('dataset') }}" style="display: flex; gap: 8px;">
+        <select name="task_id" class="form-input" style="width: auto; padding: 4px 8px; font-size: 13px;">
+            <option value="">All Tasks</option>
+            {% for task in tasks %}
+            <option value="{{ task._id }}" {% if selected_task_id == task._id|string %}selected{% endif %}>
+                {{ task.name }}
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if annotations %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Sample ID</th>
+                <th>Language</th>
+                <th>Repo</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ann in annotations %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td style="font-family: var(--font-mono); font-size: 12px;">{{ ann.sample_id[:12] }}…</td>
+                <td>{{ ann.language or '—' }}</td>
+                <td style="font-family: var(--font-mono); font-size: 12px;">{{ ann.repo or '—' }}</td>
+                <td>
+                    <span class="status-badge status-{{ ann.status|lower|replace(' ', '-') }}">
+                        {{ ann.status }}
+                    </span>
+                </td>
+                <td>
+                    {% if session.get('username') %}
+                    <a href="{{ url_for('annotate', sample_id=ann.sample_id) }}" class="btn btn-primary btn-sm">
+                        {% if ann.status == 'Not Annotated' %}Start{% elif ann.status == 'In Progress' %}Continue{% else %}View{% endif %}
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p style="color: var(--text-muted);">No samples in this dataset.</p>
+</div>
+{% endif %}
+{% endblock %}

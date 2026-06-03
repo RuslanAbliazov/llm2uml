@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<h2 class="card-title">Manage Users</h2>
+
+{# Inline user creation form #}
+<div class="card" style="margin-bottom: 20px;">
+    <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">Create New User</h3>
+    <form method="POST" action="{{ url_for('manage_users') }}" style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+        <div class="form-group" style="margin-bottom: 0; min-width: 160px;">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" class="form-input" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0; min-width: 160px;">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" class="form-input" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0; min-width: 120px;">
+            <label for="role">Role</label>
+            <select id="role" name="role" class="form-input">
+                <option value="annotator">Annotator</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Create User</button>
+    </form>
+</div>
+
+{% if users %}
+<div class="table-wrapper">
+    <table>
+        <thead><tr><th>Username</th><th>Role</th><th></th></tr></thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td style="font-weight: 600;">{{ user.username }}</td>
+                <td><span class="nav-role-badge">{{ user.role }}</span></td>
+                <td>
+                    {% if user.role != 'admin' %}
+                    <a href="{{ url_for('upgrade_user', user_id=user._id) }}" class="btn btn-secondary btn-sm">Upgrade to Admin</a>
+                    {% endif %}
+                    <a href="{{ url_for('delete_user', user_id=user._id) }}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Delete user {{ user.username }}?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card"><p style="color: var(--text-muted);">No users found.</p></div>
+{% endif %}
+{% endblock %}

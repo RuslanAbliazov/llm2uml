@@ -1,0 +1,9 @@
+[flake8]
+max-line-length = 100
+ignore =
+    # line break after binary operator
+    # W504
+    # multiple statements on one line are okay in tests, they are rarely NOT on purpose
+    E704,
+    # blank lines are rarely a big problem
+    E303

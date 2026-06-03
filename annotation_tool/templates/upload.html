@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Upload Dataset{% endblock %}
+{% block content %}
+<div style="max-width: 500px; margin: 40px auto;">
+    <div class="card">
+        <h2 class="card-title">Upload Dataset</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="task_name">Task Name</label>
+                <input type="text" id="task_name" name="task_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="dataset_file">Dataset JSON File</label>
+                <input type="file" id="dataset_file" name="dataset_file" class="form-input" accept=".json" required>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+                JSON file with: central_node, nodes (with metrics), edges, query.
+                Accepts a single object or an array of objects.
+            </p>
+            <button type="submit" class="btn btn-primary">Upload</button>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

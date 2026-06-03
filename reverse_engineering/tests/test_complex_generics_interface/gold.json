@@ -1,0 +1,188 @@
+{
+  "nodes": [
+    {
+      "type": "Class",
+      "name": "com.test.util.Container",
+      "node_id": "com.test.util.Container",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    },
+    {
+      "type": "Interface",
+      "name": "com.test.service.MethodGenericTest",
+      "node_id": "com.test.service.MethodGenericTest",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    },
+    {
+      "type": "Interface",
+      "name": "com.test.service.CrossPackageGenericTest",
+      "node_id": "com.test.service.CrossPackageGenericTest",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    },
+    {
+      "type": "Interface",
+      "name": "com.test.service.FieldGenericTest",
+      "node_id": "com.test.service.FieldGenericTest",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    },
+    {
+      "type": "Class",
+      "name": "com.test.domain.ValueType",
+      "node_id": "com.test.domain.ValueType",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    },
+    {
+      "type": "Class",
+      "name": "com.test.domain.KeyType",
+      "node_id": "com.test.domain.KeyType",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    },
+    {
+      "type": "Class",
+      "name": "com.test.domain.ExtraType",
+      "node_id": "com.test.domain.ExtraType",
+      "description": null,
+      "visibility": "public",
+      "return_type": null,
+      "params": null,
+      "source_class_id": null
+    }
+  ],
+  "edges": [
+    {
+      "node_id_from": "com.test.service.MethodGenericTest",
+      "node_id_to": "com.test.util.Container",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function processContainer; variable input"
+    },
+    {
+      "node_id_from": "com.test.service.MethodGenericTest",
+      "node_id_to": "com.test.domain.ValueType",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function processContainer; variable input"
+    },
+    {
+      "node_id_from": "com.test.service.MethodGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function processContainer; variable input"
+    },
+    {
+      "node_id_from": "com.test.service.MethodGenericTest",
+      "node_id_to": "com.test.domain.ValueType",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function processMap; variable data"
+    },
+    {
+      "node_id_from": "com.test.service.MethodGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function processMap; variable data"
+    },
+    {
+      "node_id_from": "com.test.service.CrossPackageGenericTest",
+      "node_id_to": "com.test.util.Container",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "crossField"
+    },
+    {
+      "node_id_from": "com.test.service.CrossPackageGenericTest",
+      "node_id_to": "com.test.domain.ValueType",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "crossField"
+    },
+    {
+      "node_id_from": "com.test.service.CrossPackageGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "crossField"
+    },
+    {
+      "node_id_from": "com.test.service.CrossPackageGenericTest",
+      "node_id_to": "com.test.domain.ValueType",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function crossMethod; variable param"
+    },
+    {
+      "node_id_from": "com.test.service.CrossPackageGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function crossMethod; variable param"
+    },
+    {
+      "node_id_from": "com.test.service.FieldGenericTest",
+      "node_id_to": "com.test.util.Container",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "tripleField"
+    },
+    {
+      "node_id_from": "com.test.service.FieldGenericTest",
+      "node_id_to": "com.test.domain.ValueType",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "tripleField"
+    },
+    {
+      "node_id_from": "com.test.service.FieldGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "tripleField"
+    },
+    {
+      "node_id_from": "com.test.service.FieldGenericTest",
+      "node_id_to": "com.test.domain.ValueType",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "nestedField"
+    },
+    {
+      "node_id_from": "com.test.service.FieldGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "nestedField"
+    },
+    {
+      "node_id_from": "com.test.service.FieldGenericTest",
+      "node_id_to": "com.test.domain.KeyType",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "plainField"
+    }
+  ]
+}

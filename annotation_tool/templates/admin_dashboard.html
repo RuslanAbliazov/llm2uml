@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2 class="card-title">Admin Dashboard</h2>
+<div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+    <a href="{{ url_for('admin_upload') }}" class="btn btn-primary">Upload Dataset</a>
+    <a href="{{ url_for('manage_users') }}" class="btn btn-secondary">Manage Users</a>
+    <a href="{{ url_for('admin_view_annotations') }}" class="btn btn-secondary">View Annotations</a>
+    <a href="{{ url_for('admin_view_interactions') }}" class="btn btn-secondary">View Interactions</a>
+    <a href="{{ url_for('admin_trajectory') }}" class="btn btn-secondary">Slider Trajectories</a>
+    <a href="{{ url_for('export_annotations') }}" class="btn btn-secondary">Export Annotations CSV</a>
+    <a href="{{ url_for('export_interactions') }}" class="btn btn-secondary">Export Interactions JSON</a>
+</div>
+
+<h3 style="font-size: 15px; font-weight: 600; margin-bottom: 10px;">Tasks</h3>
+{% if tasks %}
+<div class="table-wrapper">
+    <table>
+        <thead><tr><th>Task Name</th><th>Task ID</th><th></th></tr></thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td style="font-weight: 600;">{{ task.name }}</td>
+                <td style="font-family: var(--font-mono); font-size: 12px;">{{ task._id }}</td>
+                <td>
+                    <a href="{{ url_for('dataset', task_id=task._id) }}" class="btn btn-secondary btn-sm">View</a>
+                    <a href="{{ url_for('delete_task', task_id=task._id) }}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Delete this task and all annotations?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card"><p style="color: var(--text-muted);">No tasks yet.</p></div>
+{% endif %}
+{% endblock %}

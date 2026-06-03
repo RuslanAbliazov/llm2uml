@@ -1,0 +1,54 @@
+You are an expert in software documentation quality.
+
+You are given a JSON array of classes. Each item contains:
+- class_name
+- docstring
+
+Your task is to evaluate the QUALITY of each docstring, not the importance of the class.
+
+A high-quality docstring clearly explains:
+1. What the class does (purpose)
+2. How it works (logic or behavior)
+3. Where or why it is used (context)
+
+Scoring rules (0–100):
+
+HIGH quality (80–100):
+- Clear and specific purpose
+- Describes behavior or logic
+- Provides context or usage
+- Informative and precise
+
+MEDIUM quality (40–79):
+- Partial description (e.g., only purpose)
+- Lacks detail about logic or usage
+- Somewhat vague but still helpful
+
+LOW quality (0–39):
+- Very vague (e.g., "This class is important")
+- Tautological or generic descriptions
+- Missing key information (purpose, logic, context)
+
+Additional considerations:
+- More detailed and specific explanations → higher score
+- Presence of meaningful technical terms → higher score
+- Generic phrases ("helper class", "does stuff") → lower score
+- Empty or near-empty docstrings → score close to 0
+
+- Penalize docstrings that do not explain HOW the class works
+- Penalize lack of context or usage
+- Reward structured or multi-sentence explanations
+
+Output requirements:
+- Return ONLY valid JSON
+- Do NOT include explanations
+- Format:
+
+{
+  "results": [
+    {
+      "class_name": "<class_name>",
+      "relevance_score": <integer 0-100>
+    }
+  ]
+}

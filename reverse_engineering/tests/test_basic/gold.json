@@ -1,0 +1,75 @@
+{
+  "nodes": [],
+  "edges": [
+    {
+      "node_id_from": "demo.Gamma.InnerGamma",
+      "node_id_to": "demo.Gamma",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getGamma"
+    },
+    {
+      "node_id_from": "demo.Gamma.InnerGamma.InnerInnerGamma",
+      "node_id_to": "demo.Gamma.InnerGamma",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getIGamma"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Beta",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "betaField"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Beta",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getBeta"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Gamma",
+      "description": "Dependency",
+      "subdescription": "GENERIC_RETURN_TYPE",
+      "label": "function getGammas"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Delta",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function useDelta; variable d"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Epsilon",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function useEpsilons; variable list"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Beta",
+      "description": "Dependency",
+      "subdescription": "LOCAL_VARIABLE_TYPE",
+      "label": "function locals; variable b"
+    },
+    {
+      "node_id_from": "demo.Alpha",
+      "node_id_to": "demo.Gamma",
+      "description": "Dependency",
+      "subdescription": "GENERIC_LOCAL_VARIABLE_TYPE",
+      "label": "function locals; variable g"
+    },
+    {
+      "node_id_from": "demo.Alpha.InnerAlpha",
+      "node_id_to": "demo.Alpha",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getAlpha"
+    }
+  ]
+}

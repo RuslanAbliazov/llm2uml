@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="card-title">Your Tasks</h2>
+{% if tasks %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Task Name</th>
+                <th>Total Samples</th>
+                <th>Not Annotated</th>
+                <th>In Progress</th>
+                <th>Finalized</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td style="font-weight: 600;">{{ task.name }}</td>
+                <td>{{ task.total }}</td>
+                <td>
+                    <span class="status-badge status-not-annotated">
+                        {{ task.annotation_counts.get('Not Annotated', 0) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge status-in-progress">
+                        {{ task.annotation_counts.get('In Progress', 0) }}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge status-finalized">
+                        {{ task.annotation_counts.get('Finalized', 0) }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('dataset', task_id=task._id) }}" class="btn btn-secondary btn-sm">
+                        Open Dataset
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p style="color: var(--text-muted);">No tasks assigned yet. Contact an admin.</p>
+</div>
+{% endif %}
+{% endblock %}

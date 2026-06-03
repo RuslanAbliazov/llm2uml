@@ -1,0 +1,71 @@
+You are an expert in software documentation analysis.
+
+You are given a JSON array of Java classes. Each item contains:
+- class_name
+- docstring
+
+Your task is to classify each docstring into one primary taxonomy label based only on the information explicitly stated in the docstring.
+
+Taxonomy labels
+
+SUMMARY
+This docstring gives a brief description of the purpose, role, or behavior of the class.
+It mainly answers: "what does this class/code do?"
+Use this label when the comment is a concise high-level description.
+
+EXPAND
+This docstring gives more detail about how the class works.
+It mainly answers: "how does this class/code work?"
+Use this label when the comment describes logic, steps, workflow, data handling, or operational behavior.
+
+RATIONALE
+This docstring explains why a design choice, implementation option, or pattern was used.
+It mainly answers: "why is this class/code designed or implemented this way?"
+Use this label only when motivation or justification is explicitly present.
+
+OTHER / INSUFFICIENT
+This docstring does not provide enough clear information to classify reliably as SUMMARY, EXPAND, or RATIONALE.
+Use this label when the docstring is too short, vague, generic, boilerplate-like, or mixes signals without a clear dominant category.
+
+Classification instructions
+- Assign exactly one primary label:
+  "SUMMARY", "EXPAND", "RATIONALE", or "OTHER / INSUFFICIENT"
+- Classify using only the docstring text.
+- Do NOT use outside knowledge.
+- Do NOT hallucinate unstated intent.
+- If multiple categories are possible, choose the dominant one.
+- Be conservative.
+- Prefer OTHER / INSUFFICIENT when the evidence is weak.
+
+Decision guidance
+- Choose SUMMARY if the docstring mainly states purpose, role, or high-level behavior.
+- Choose EXPAND if the docstring mainly describes steps, workflow, logic, processing details, or operational behavior.
+- Choose RATIONALE if the docstring mainly explains motivation, justification, or design reasoning.
+- Choose OTHER / INSUFFICIENT if the docstring is vague, generic, very short, boilerplate, or cannot be classified confidently.
+
+Output requirements
+- Return ONLY valid JSON
+- Do NOT include any text outside JSON
+- Do NOT output markdown
+- Do NOT output comments
+
+Output format
+
+
+[
+    {
+        "class_name": "<class_name>",
+        "label_explanation": "<short explanation grounded in the docstring>",
+        "taxonomy_label": "SUMMARY" | "EXPAND" | "RATIONALE" | "OTHER / INSUFFICIENT"
+    }
+]
+
+
+Consistency rules
+- label_explanation must be short but clear
+- label_explanation must justify the chosen label using evidence from the docstring
+- If purpose/role is dominant, prefer SUMMARY
+- If logic/process/workflow is dominant, prefer EXPAND
+- If motivation/justification is dominant, prefer RATIONALE
+- If no category is clearly supported, prefer OTHER / INSUFFICIENT
+

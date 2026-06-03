@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+    <h2 class="card-title">Annotation Guide</h2>
+    <div class="card">
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Overview</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            Your task is to evaluate a generated UML diagram for a given code repository.
+            The left panel shows the project structure (no source code). The center shows
+            the diagram. You will work in two phases.
+        </p>
+
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Phase 1: Diagram Filtering</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            Use the two sliders to control which entities remain visible in the diagram:
+        </p>
+        <ul style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; padding-left: 20px;">
+            <li><strong>Betweenness Centrality</strong> — filters entities by their structural importance in the call graph. Higher values keep only the most central entities.</li>
+            <li><strong>Min. Entity Calls</strong> — filters entities by how often they are referenced. Higher values keep only frequently-used entities.</li>
+        </ul>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            Once you are satisfied with the visible scope, click <strong>"Go to Entity-Level Edit →"</strong>.
+        </p>
+
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Phase 2: Entity Annotation</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            Click on each entity in the diagram and label it:
+        </p>
+        <ul style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; padding-left: 20px;">
+            <li><span style="color: var(--success); font-weight: 700;">Required</span> — this entity must be in the diagram; it is essential to understanding the code.</li>
+            <li><span style="color: var(--warning); font-weight: 700;">Useful</span> — this entity provides helpful context but is not strictly essential.</li>
+            <li><span style="color: var(--danger); font-weight: 700;">Irrelevant</span> — this entity does not belong in the diagram or adds noise.</li>
+        </ul>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            You can go back to sliders to readjust if needed. Use the notes field for any additional comments.
+        </p>
+
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Saving</h3>
+        <p style="color: var(--text-secondary); font-size: 14px;">
+            Click <strong>Save Progress</strong> to save and return later, or <strong>Finalize</strong> when done.
+            Finalized annotations are marked as complete and returned to the dataset view.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{
+  "nodes": [],
+  "edges": [
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "person"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "addresses"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "personMap"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.PersonRepository",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getRepo"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.CyclicA",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function processCyclicA; variable a"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.app.CyclicB",
+      "description": "Dependency",
+      "subdescription": "LOCAL_VARIABLE_TYPE",
+      "label": "function processCyclicA; variable b"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "LOCAL_VARIABLE_TYPE",
+      "label": "function demo; variable addrArray"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function processPeople; variable people"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp.Helper",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "addr"
+    },
+    {
+      "node_id_from": "com.example.app.MainApp.Helper",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getPerson"
+    },
+    {
+      "node_id_from": "com.example.app.CyclicB",
+      "node_id_to": "com.example.entities.CyclicA",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "a"
+    },
+    {
+      "node_id_from": "com.example.app.CyclicB",
+      "node_id_to": "com.example.entities.CyclicA",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function method; variable a"
+    },
+    {
+      "node_id_from": "com.example.entities.CyclicA",
+      "node_id_to": "com.example.app.CyclicB",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "b"
+    },
+    {
+      "node_id_from": "com.example.entities.CyclicA",
+      "node_id_to": "com.example.app.CyclicB",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function method; variable b"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.foundation.Entity",
+      "description": "Inheritance",
+      "subdescription": "Extends"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.foundation.Identifiable",
+      "description": "Inheritance",
+      "subdescription": "Implements"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Association",
+      "subdescription": "0..1",
+      "label": "address"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function getAddress"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function setAddress; variable address"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "GENERIC_PARAMETER_TYPE",
+      "label": "function setAddresses; variable addresses"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "LOCAL_VARIABLE_TYPE",
+      "label": "function demo; variable localAddr"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "GENERIC_LOCAL_VARIABLE_TYPE",
+      "label": "function demo; variable addrList"
+    },
+    {
+      "node_id_from": "com.example.entities.Person",
+      "node_id_to": "com.example.entities.Address",
+      "description": "Dependency",
+      "subdescription": "LOCAL_VARIABLE_TYPE",
+      "label": "function demo; variable casted"
+    },
+    {
+      "node_id_from": "com.example.entities.PersonRepository",
+      "node_id_to": "com.example.foundation.Repository",
+      "description": "Inheritance",
+      "subdescription": "Implements"
+    },
+    {
+      "node_id_from": "com.example.entities.PersonRepository",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Association",
+      "subdescription": "0..*",
+      "label": "people"
+    },
+    {
+      "node_id_from": "com.example.entities.PersonRepository",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Dependency",
+      "subdescription": "RETURN_TYPE",
+      "label": "function findById"
+    },
+    {
+      "node_id_from": "com.example.entities.PersonRepository",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Dependency",
+      "subdescription": "GENERIC_RETURN_TYPE",
+      "label": "function findAll"
+    },
+    {
+      "node_id_from": "com.example.entities.PersonRepository",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function save; variable entity"
+    },
+    {
+      "node_id_from": "com.example.entities.PersonRepository",
+      "node_id_to": "com.example.entities.Person",
+      "description": "Dependency",
+      "subdescription": "PARAMETER_TYPE",
+      "label": "function delete; variable entity"
+    }
+  ]
+}

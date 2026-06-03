@@ -1,0 +1,859 @@
+/* ── Reset & Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Consolas', 'Fira Code', 'Source Code Pro', monospace;
+    --radius: 6px;
+    --transition: 0.2s ease;
+}
+
+/* ── Light Theme ─────────────────────────────────────────── */
+body.light {
+    --bg: #f5f6f8;
+    --bg-panel: #ffffff;
+    --bg-hover: #f0f2f5;
+    --bg-canvas: #fafbfc;
+    --border: #e2e5ea;
+    --border-faint: #eef0f3;
+    --text: #1a1e2a;
+    --text-secondary: #5a6276;
+    --text-muted: #8992a5;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --success: #16a34a;
+    --warning: #ca8a04;
+    --danger: #dc2626;
+    --info: #0284c7;
+    --flash-success-bg: #dcfce7;
+    --flash-danger-bg: #fee2e2;
+    --flash-warning-bg: #fef9c3;
+    --flash-info-bg: #dbeafe;
+    --tree-dir: #2563eb;
+    --tree-file: #64748b;
+    --slider-track: #e2e5ea;
+    --slider-fill: #2563eb;
+    --nav-bg: #ffffff;
+    --nav-border: #e2e5ea;
+    --badge-bg: rgba(37, 99, 235, 0.1);
+    --badge-text: #2563eb;
+}
+
+/* ── Dark Theme ──────────────────────────────────────────── */
+body.dark {
+    --bg: #0f1219;
+    --bg-panel: #161b26;
+    --bg-hover: #1e2535;
+    --bg-canvas: #0c0f16;
+    --border: #252d3d;
+    --border-faint: #1e2535;
+    --text: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #475569;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --success: #16a34a;
+    --warning: #ca8a04;
+    --danger: #dc2626;
+    --info: #0ea5e9;
+    --flash-success-bg: #052e16;
+    --flash-danger-bg: #450a0a;
+    --flash-warning-bg: #422006;
+    --flash-info-bg: #0c2d48;
+    --tree-dir: #60a5fa;
+    --tree-file: #94a3b8;
+    --slider-track: #1e293b;
+    --slider-fill: #3b82f6;
+    --nav-bg: #161b26;
+    --nav-border: #252d3d;
+    --badge-bg: rgba(59, 130, 246, 0.15);
+    --badge-text: #60a5fa;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* ── Navbar ──────────────────────────────────────────────── */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 48px;
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 12px;
+}
+.nav-left {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.nav-center {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+.nav-brand {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+    text-decoration: none;
+}
+.nav-query {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.nav-link {
+    font-size: 13px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    transition: background var(--transition), color var(--transition);
+}
+.nav-link:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+.nav-user {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+.nav-role-badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--badge-bg);
+    color: var(--badge-text);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 4px;
+}
+.theme-toggle {
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ── Flash Messages ──────────────────────────────────────── */
+.flash-container {
+    padding: 8px 20px;
+}
+.flash {
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+.flash-success { background: var(--flash-success-bg); color: var(--success); }
+.flash-danger  { background: var(--flash-danger-bg);  color: var(--danger); }
+.flash-warning { background: var(--flash-warning-bg); color: var(--warning); }
+.flash-info    { background: var(--flash-info-bg);    color: var(--info); }
+
+/* ── Main Content ────────────────────────────────────────── */
+.main-content {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+/* Annotation page: full-bleed, no padding between navbar and content */
+.annotate-page .main-content {
+    padding: 0;
+    max-width: 100%;
+}
+
+/* ── Cards / Panels ──────────────────────────────────────── */
+.card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+}
+.panel-header {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    padding: 10px 14px 6px;
+    border-bottom: 1px solid var(--border-faint);
+}
+
+/* ── Forms ────────────────────────────────────────────────── */
+.form-group {
+    margin-bottom: 14px;
+}
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+.form-input {
+    width: 100%;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    transition: border-color var(--transition);
+}
+.form-input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+select.form-input {
+    cursor: pointer;
+}
+textarea.form-input {
+    min-height: 80px;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all var(--transition);
+    text-decoration: none;
+    line-height: 1.4;
+}
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+.btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border);
+}
+.btn-secondary:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+.btn-success {
+    background: var(--success);
+    color: #fff;
+}
+.btn-danger {
+    background: var(--danger);
+    color: #fff;
+}
+.btn-warning {
+    background: var(--warning);
+    color: #fff;
+}
+.btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+/* ── Tables ──────────────────────────────────────────────── */
+.table-wrapper {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+th, td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-faint);
+}
+th {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+tr:hover td {
+    background: var(--bg-hover);
+}
+
+/* ── Status Badges ───────────────────────────────────────── */
+.status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+.status-not-annotated {
+    background: rgba(100, 116, 139, 0.15);
+    color: var(--text-muted);
+}
+.status-in-progress {
+    background: rgba(37, 99, 235, 0.15);
+    color: var(--accent);
+}
+.status-finalized {
+    background: rgba(22, 163, 74, 0.15);
+    color: var(--success);
+}
+
+/* ── Annotation Page Layout ──────────────────────────────── */
+/* Three-column: [tree | diagram | controls]                 */
+
+.annotate-layout {
+    display: flex;
+    height: calc(100vh - 49px);  /* navbar height + 1px border */
+    overflow: hidden;
+}
+
+/* Left panel: project tree — flush to left edge */
+.panel-tree {
+    width: 240px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.panel-tree .tree-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+/* Center: diagram — fills remaining space */
+.panel-diagram {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+    position: relative;
+}
+
+/* Right panel: annotation controls */
+.panel-controls {
+    width: 260px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--border);
+    background: var(--bg-panel);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-bottom: 10px;
+}
+
+/* Control panel internals */
+.ctrl-section {
+    padding: 6px 14px;
+}
+.ctrl-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    margin-bottom: 4px;
+}
+.ctrl-label-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+.ctrl-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.ctrl-slider-row input[type="range"] {
+    flex: 1;
+    height: 4px;
+    accent-color: var(--slider-fill);
+    cursor: pointer;
+}
+.ctrl-slider-row input[type="range"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+}
+.ctrl-btn-full {
+    width: 100%;
+    justify-content: center;
+}
+.ctrl-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 6px 14px;
+}
+.ctrl-notes {
+    width: 100%;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    resize: vertical;
+    min-height: 48px;
+    max-height: 120px;
+}
+.ctrl-notes:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+.ctrl-actions {
+    display: flex;
+    gap: 6px;
+}
+.ctrl-actions .btn {
+    flex: 1;
+    justify-content: center;
+}
+.ctrl-annotation-group {
+    /* wrapper, no extra styles needed */
+}
+
+/* Phase badge */
+.phase-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-family: var(--font-mono);
+}
+.phase-sliders {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0ea5e9;
+}
+.phase-entity {
+    background: rgba(22, 163, 74, 0.12);
+    color: var(--success);
+}
+
+.slider-value {
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--accent);
+    min-width: 32px;
+    text-align: right;
+}
+.entity-counter {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+}
+.entity-counter .count {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+/* Diagram area — fills the center panel */
+.diagram-area {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    background: var(--bg-canvas);
+    padding: 20px;
+}
+
+/* Zoom wrapper — contains the diagram */
+.diagram-zoom-wrapper {
+    display: inline-block;
+}
+
+.diagram-area .mermaid {
+    display: inline-block;
+}
+/* Hint lives in the controls panel now */
+.diagram-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    line-height: 1.5;
+}
+
+/* ── Annotation buttons (context menu on diagram) ────────── */
+.node-context-menu {
+    position: fixed;
+    z-index: 200;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 130px;
+}
+.ctx-btn {
+    display: block;
+    width: 100%;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-body);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.12s;
+    background: transparent;
+    color: var(--text);
+}
+.ctx-btn:hover {
+    background: var(--bg-hover);
+}
+.ctx-required {
+    color: var(--success);
+    font-weight: 700;
+}
+.ctx-required:hover, .ctx-required.active {
+    background: rgba(22, 163, 74, 0.15);
+}
+.ctx-useful {
+    color: var(--warning);
+    font-weight: 700;
+}
+.ctx-useful:hover, .ctx-useful.active {
+    background: rgba(202, 138, 4, 0.15);
+}
+.ctx-irrelevant {
+    color: var(--danger);
+    font-weight: 700;
+}
+.ctx-irrelevant:hover, .ctx-irrelevant.active {
+    background: rgba(220, 38, 38, 0.15);
+}
+.ctx-clear {
+    color: var(--text-muted);
+    font-weight: 400;
+    border-top: 1px solid var(--border-faint);
+    margin-top: 2px;
+    padding-top: 6px;
+}
+.ctx-clear:hover {
+    color: var(--text);
+}
+.annotation-counter {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+}
+
+/* ── File tree ───────────────────────────────────────────── */
+.tree-node {
+    padding: 2px 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    user-select: none;
+    border-radius: 3px;
+    cursor: default;
+    transition: background var(--transition);
+}
+.tree-node:hover {
+    background: var(--bg-hover);
+}
+.tree-node.dir {
+    cursor: pointer;
+    color: var(--tree-dir);
+}
+.tree-node.file {
+    color: var(--tree-file);
+}
+.tree-toggle {
+    width: 12px;
+    text-align: center;
+    font-size: 10px;
+    opacity: 0.7;
+}
+.tree-icon {
+    font-size: 11px;
+}
+
+/* ── MermaidJS node overrides for annotation state ───────── */
+.node-required rect,
+.node-required polygon {
+    stroke: var(--success) !important;
+    stroke-width: 5px !important;
+    fill: rgba(22, 163, 74, 0.1) !important;
+}
+.node-useful rect,
+.node-useful polygon {
+    stroke: var(--warning) !important;
+    stroke-width: 5px !important;
+    fill: rgba(202, 138, 4, 0.1) !important;
+}
+.node-irrelevant rect,
+.node-irrelevant polygon {
+    stroke: var(--danger) !important;
+    stroke-width: 5px !important;
+    fill: rgba(220, 38, 38, 0.08) !important;
+}
+.node-irrelevant {
+    opacity: 0.45;
+}
+.node-selected rect,
+.node-selected polygon {
+    stroke: #0ea5e9 !important;
+    stroke-width: 4px !important;
+}
+
+/* Mermaid clickable nodes in entity edit mode */
+.diagram-area.entity-edit-mode .node {
+    cursor: pointer;
+}
+
+/* ── Zoom Controls ───────────────────────────────────────── */
+.diagram-zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+}
+
+.diagram-zoom-controls:hover {
+    opacity: 1;
+}
+
+.zoom-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1;
+    padding: 0;
+    font-family: var(--font-body);
+}
+
+.zoom-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.zoom-btn:active {
+    transform: scale(0.95);
+}
+
+.zoom-level {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    min-width: 42px;
+    text-align: center;
+    user-select: none;
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 1100px) {
+    .panel-tree { width: 200px; }
+    .panel-controls { width: 220px; }
+}
+@media (max-width: 800px) {
+    .annotate-layout { flex-direction: column; }
+    .panel-tree { width: 100%; height: 160px; border-right: none; border-bottom: 1px solid var(--border); }
+    .panel-diagram { min-height: 300px; }
+    .panel-controls { width: 100%; border-left: none; border-top: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; overflow-y: visible; }
+    
+    /* Adjust zoom controls for mobile */
+    .diagram-zoom-controls {
+        bottom: 10px;
+        right: 10px;
+        padding: 4px 6px;
+        gap: 6px;
+    }
+    
+    .zoom-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 18px;
+    }
+}
+
+/* ── Tree file nodes with annotation state ───────────────── */
+.tree-node.file[data-node-id] {
+    border-left: 3px solid transparent;
+}
+.tree-node-required { border-left-color: var(--success) !important; }
+.tree-node-useful { border-left-color: var(--warning) !important; }
+.tree-node-irrelevant { border-left-color: var(--danger) !important; opacity: 0.55; }
+.tree-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.entity-code-badge {
+    font-size: 9px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.entity-code-badge:hover {
+    background: rgba(59, 130, 246, 0.3);
+}
+.entity-ann-badge {
+    font-size: 9px;
+    padding: 0 4px;
+    border-radius: 3px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.entity-ann-required { background: rgba(22,163,74,0.15); color: var(--success); }
+.entity-ann-useful { background: rgba(202,138,4,0.15); color: var(--warning); }
+.entity-ann-irrelevant { background: rgba(220,38,38,0.15); color: var(--danger); }
+
+/* ── Code viewer popup ────────────────────────────────────── */
+.code-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.code-popup {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
+    width: 720px;
+    max-width: 90vw;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.code-popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.code-popup-title {
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--text);
+}
+.code-popup-close {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.code-popup-close:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+.code-popup-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+    background: #0d1117;
+}
+.code-popup-body pre {
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.65;
+    tab-size: 4;
+    background: transparent;
+}
+.code-popup-body code {
+    font-family: var(--font-mono);
+    background: transparent;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }

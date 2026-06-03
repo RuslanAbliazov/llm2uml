@@ -1,0 +1,59 @@
+{
+  "description": "Mapping from class name prefixes to project/repository names and diagram files",
+  "mappings": [
+    {
+      "prefix": "org.apache.hadoop",
+      "project": "hadoop",
+      "diagram_file": "hadoop.json",
+      "repository": "apache/hadoop"
+    },
+    {
+      "prefix": "org.apache.flink",
+      "project": "flink",
+      "diagram_file": "flink.json",
+      "repository": "apache/flink"
+    },
+    {
+      "prefix": "ghidra.",
+      "project": "ghidra",
+      "diagram_file": "ghidra.json",
+      "repository": "NationalSecurityAgency/ghidra"
+    },
+    {
+      "prefix": "org.jkiss.dbeaver",
+      "project": "dbeaver",
+      "diagram_file": "dbeaver.json",
+      "repository": "dbeaver/dbeaver"
+    },
+    {
+      "prefix": "org.nd4j",
+      "project": "deeplearning4j",
+      "diagram_file": "deeplearning4j.json",
+      "repository": "deeplearning4j/deeplearning4j"
+    },
+    {
+      "prefix": "org.deeplearning4j",
+      "project": "deeplearning4j",
+      "diagram_file": "deeplearning4j.json",
+      "repository": "deeplearning4j/deeplearning4j"
+    },
+    {
+      "prefix": "org.activiti",
+      "project": "Activiti",
+      "diagram_file": "Activiti.json",
+      "repository": "Activiti/Activiti"
+    },
+    {
+      "prefix": "com.lmax.disruptor",
+      "project": "disruptor",
+      "diagram_file": "disruptor.json",
+      "repository": "LMAX-Exchange/disruptor"
+    },
+    {
+      "prefix": "org.thingsboard",
+      "project": "thingsboard",
+      "diagram_file": "thingsboard.json",
+      "repository": "thingsboard/thingsboard"
+    }
+  ]
+}

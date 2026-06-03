@@ -1,0 +1,202 @@
+llm:
+  # Works with any OpenAI-compatible API (OpenAI, OpenRouter, Groq, Together,
+  # local servers like Ollama/LM Studio, etc).
+  #
+  # `api_key` supports three notations:
+  #   1. Direct string:         api_key: "sk-..."
+  #   2. Env var reference:     api_key: "${OPENAI_API_KEY}"   (resolved at load)
+  #   3. Empty/null:            api_key:                       (falls back to
+  #                                                             OPENAI_API_KEY env)
+  #
+  # `base_url` is optional — leave empty for OpenAI's default endpoint.
+  # Works with any OpenAI-compatible API endpoint (OpenAI, OpenRouter, Together AI,
+  # Ollama, LM Studio, etc.). Set your actual credentials here or via env variables.
+  provider: "openai"
+  base_url: ""                                  # leave empty for OpenAI default; e.g. "https://openrouter.ai/api/v1"
+  api_key: "${OPENAI_API_KEY}"                  # reads from OPENAI_API_KEY env var
+  model: "gpt-4o-mini"                          # or "gpt-4-turbo", "claude-3-5-sonnet", etc.
+
+  temperature: 0.1
+  max_tokens: 4096
+  timeout: 90
+  retry_attempts: 3
+  retry_delay: 2
+
+  # Context-window budget. Used by the autosplit driver to decide whether a
+  # prompt fits before sending it.
+  context_window: 200000
+  output_reserve: 16384
+  safety_margin: 2000
+
+pipeline:
+  # Hard limit on autosplit recursion depth. 2^8 = 256 subbatches per stage,
+  # more than ever needed in practice. Both stages share this limit.
+  max_split_depth: 8
+
+  # Stage 1: package-level filtering
+  stage1:
+    enabled: true
+    package_batch_size: 20
+    max_parallel_requests: 5
+    relevance_levels: ["HIGH", "MEDIUM"]
+
+  # Stage 2: final REQUIRED / USEFUL classification
+  stage2:
+    enabled: true
+    class_batch_size: 120
+    max_parallel_requests: 3
+    categories: ["REQUIRED", "USEFUL"]
+    max_output_classes: 50
+
+# Local embedding-based retrieval (RAG).
+#
+# Used in two ways:
+#   * Approach #1 (`rag_classes_filter`): if `enabled: true`, embeddings
+#     replace the LLM Stage 1 with semantic top-K retrieval. If the index
+#     is missing or embeddings are disabled, it falls back to LLM Stage 1.
+#   * Approach #2 (`anchor_neighbors`): RAG is MANDATORY (it generates the
+#     anchor candidates). The `enabled` flag is ignored — the runner will
+#     return an empty result with `aborted=no_candidates` if the index is
+#     missing or stale.
+#
+# Install local-embedding deps with:
+#   pip install -r requirements-embeddings.txt
+embeddings:
+  enabled: false                          # only affects approach #1
+  model: "BAAI/bge-m3" # any sentence-transformers-compatible model
+  device: "auto"                          # auto | cuda | mps | cpu
+  batch_size: 2
+  top_k: 500                              # how many top candidates go to Stage 2
+  cache_dir: "data/embeddings"
+  # ----- Text-building options ---------------------------------------------
+  # Every limit below accepts an integer (max items kept) or one of the
+  # "unlimited" values: null / -1. When unlimited, the corresponding section
+  # of the node text is emitted in full. Leaving a key out also means
+  # "use the default" — see src/rag/node_to_text.py.
+  max_methods_per_node: 20                # cap on the Methods section; -1 / null = no limit
+  max_params_per_node: 20                 # cap on the Fields section; -1 / null = no limit
+  # Per-relation block caps. Each (relation_kind x direction) gets its own
+  # block in the node's text (Inheritance/Association/Dependency, outgoing
+  # and incoming separately). These two caps apply to every such block.
+  max_outgoing_per_relation: 12           # -1 / null = no limit
+  max_incoming_per_relation: 12           # -1 / null = no limit
+  # Legacy / unused: kept for backward-compat with older configs.
+  max_description_chars: 750
+
+# Cross-encoder reranker (optional). Used by approaches that want to pick a
+# single best candidate out of a RAG top-K without an LLM call.
+#
+# Currently consumed by approach #2 (`anchor_neighbors`) when its
+# `anchor_selector` is set to `"reranker"` — the cross-encoder scores each
+# candidate against the query, and top-1 becomes the anchor.
+#
+# Heavy dep — same `sentence-transformers` install as `embeddings:`.
+reranker:
+  model: "BAAI/bge-reranker-v2-m3"        # any sentence-transformers CrossEncoder
+  device: "auto"                          # auto | cuda | mps | cpu
+  batch_size: 16
+  max_seq_length: 512                     # null / -1 -> use model default
+
+evaluation:
+  metrics:
+    - precision
+    - recall_required
+    - recall_useful
+    - recall_overall
+    - f1_score
+
+# Per-approach knobs. Each approach reads its own section; absent sections
+# fall back to the runner's hard-coded defaults.
+approaches:
+  # ---- Baselines ----
+  # Query-agnostic and lexical reference approaches for comparison.
+  # These have minimal/no dependencies and run quickly.
+  
+  random_subset:
+    size: 5              # Number of nodes to pick randomly
+    seed: 42             # Base seed (per-sample seed = hash(seed, sample_id))
+  
+  top_degree:
+    size: 5              # Number of top-degree nodes to keep
+  
+  bm25:
+    size: 5              # Number of top-BM25 nodes to keep
+  
+  # ---- Main approaches ----
+  
+  human_like_agent:
+    # Maximum number of tool calls the agent can make (to control API costs)
+    # Typical range: 30-50 for reasonable exploration depth
+    max_steps: 40
+    # Where to write per-sample JSON results
+    outputs_dir: "data/results/human_like_agent"
+    # Where to write LLM request/response traces
+    llm_traces_dir: "data/llm_traces/human_like_agent"
+  
+  anchor_neighbors:
+    # How many candidate classes the embedding retriever returns. Stage 2
+    # (anchor selection) picks the top-`n_anchors` of these as anchors.
+    n_candidates: 10
+    # How many anchors are kept after stage 2. Must satisfy
+    # 1 <= n_anchors <= n_candidates.
+    #   * "reranker" selector: the top-`n_anchors` candidates by cross-encoder
+    #     score become the anchors.
+    #   * "llm" selector: the LLM still picks ONE (the prompt is single-pick),
+    #     and the remaining `n_anchors - 1` slots are filled by the highest-
+    #     scored RAG candidates that the LLM did not pick. So `n_anchors=1`
+    #     keeps the original behaviour.
+    # Stage 3 then collects 1-hop neighbors of EVERY anchor and merges them
+    # into a single subgraph; stage 4 force-keeps every anchor as REQUIRED.
+    n_anchors: 1
+    # Hard cap on the anchor + neighbors set sent to the LLM prune stage.
+    # Defends against extremely high-degree anchors blowing the context window.
+    # Set to -1 / null to disable the cap.
+    max_subgraph_nodes: 200
+    # How stage 2 turns the top-K RAG candidates into a single anchor:
+    #   "llm"      — the LLM is asked to pick one (uses prompts/select_*.txt)
+    #   "reranker" — a cross-encoder reranks the candidates against the query,
+    #                top-1 becomes the anchor (no LLM call). Reads model from
+    #                the top-level `reranker:` section.
+    # Both modes write into different output subdirs so you can run them
+    # back-to-back without overwriting each other's metrics.
+    anchor_selector: "llm"
+    # Multi-step pruning configuration for stage 4.
+    # Stage 4 can be split into multiple sequential LLM calls where results
+    # from previous steps are passed to the next step.
+    # 
+    # Example single-step (default, backward compatible):
+    #   prune_steps: ["single"]
+    #
+    # Example two-step pruning:
+    #   prune_steps: ["identify_core", "classify_neighbors"]
+    #
+    # Each step name corresponds to a pair of prompt files:
+    #   prompts/prune_<step>_system.txt
+    #   prompts/prune_<step>_user.txt
+    #
+    # Special step name "single" uses the original prompts:
+    #   prompts/prune_system.txt
+    #   prompts/prune_user.txt
+    prune_steps: ["single"]
+    # Where the local CLI writes per-sample subgraphs and the JSONL report.
+    # The selector name is auto-appended (e.g. `.../llm/`, `.../reranker/`)
+    # so two runs land side-by-side and stay easy to diff.
+    outputs_dir: "data/results/anchor_neighbors"
+    # Where the pipeline writes the LAST request/response of each LLM stage.
+    # One file per (stage, sample_id); each new run overwrites both files —
+    # so on disk you always see the latest call (handy for prompt debugging).
+    # Same per-selector subdir convention as `outputs_dir`.
+    llm_traces_dir: "data/llm_traces/anchor_neighbors"
+
+paths:
+  diagrams_raw_dir: "dataset/diagrams_raw"
+  diagrams_normalized_dir: "dataset/diagrams_normalized"
+  annotations_file: "dataset/annotations.csv"
+  dataset_csv: "dataset/dataset.csv"
+  results_dir: "data/results"
+  logs_dir: "logs"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/pipeline.log"

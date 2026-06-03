@@ -1,0 +1,7 @@
+mongodb:
+  uri: "mongodb://localhost:27017/arboreal_zoomer"
+
+app:
+  secret_key: "change-this-to-a-random-string"
+  host: "0.0.0.0"
+  port: 5000

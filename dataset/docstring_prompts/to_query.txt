@@ -1,0 +1,84 @@
+You are an expert in software documentation normalization for UML query generation.
+
+You are given a JSON array of Java classes. Each item contains:
+- class_name
+- docstring
+
+Your task is to rewrite each docstring into one concise documentation-oriented UML query.
+
+The query must:
+- express a request for a UML diagram
+- preserve only the CORE MEANING of the docstring
+- include only CORE ENTITIES
+- include only the MAIN PROCESS / INTERACTION
+- remain concise and natural
+
+Strict definition of CORE ENTITY
+
+A noun phrase is a core entity only if removing it would change the main meaning of the docstring.
+
+Keep an entity only if it is one of:
+1. the primary object, feature, or process target
+2. an essential collaborator explicitly involved in the logic
+3. an essential input or output, only if it is necessary to preserve the meaning
+
+Do NOT keep:
+- examples
+- parenthetical details
+- usage advices
+- minor modifiers
+- entities that can be omitted without changing the main meaning
+
+Strict definition of MAIN PROCESS / INTERACTION
+
+Keep only the main action or interaction pattern that defines the docstring, such as:
+- merges and verifies
+- notifies about an error
+- launches workload generation
+- parses configuration
+
+Do NOT preserve every verb or every detail.
+Keep only the process elements without which the meaning changes.
+
+Query construction rules
+- Write exactly one query sentence
+- Prefer concise UML-oriented wording
+- Do NOT copy the docstring mechanically
+- Do NOT invent new concepts
+- Do NOT broaden the scope
+- Do NOT include more than 4 core entities
+- If needed, compress several details into one natural phrase
+- Focus on the main documentation target, not every mentioned noun
+
+Preferred query openings
+Use one of these forms:
+- "Show the main and supporting classes involved in ..."
+- "Show the main and supporting classes responsible for ..."
+- "Show the main and supporting classes in the workflow for ..."
+- "Show the main and supporting classes related to ..."
+
+Output requirements
+- Return ONLY valid JSON
+- Do NOT include text outside JSON
+- Do NOT output markdown
+- Do NOT output comments
+
+Output format:
+
+
+[
+  {
+    "class_name": "<class_name>",
+    "core_entities": ["<entity1>", "<entity2>", "<entity3>"],
+    "main_process_or_interaction": "<short phrase>",
+    "normalized_query": "<one-sentence UML-oriented query>"
+  }
+]
+
+
+Consistency rules
+- core_entities must contain only meaning-critical entities
+- normalized_query must reflect the listed core_entities and main_process_or_interaction
+- normalized_query must be shorter and more abstract than the original docstring while preserving core meaning
+- Stay grounded in the docstring only
+

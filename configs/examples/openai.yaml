@@ -1,0 +1,42 @@
+# Example config: native OpenAI
+# Use with: python scripts/run_pipeline.py --config configs/examples/openai.yaml ...
+llm:
+  provider: "openai"
+  base_url: ""                       # default OpenAI endpoint
+  api_key: "${OPENAI_API_KEY}"
+  model: "gpt-4-turbo-preview"
+  temperature: 0.1
+  max_tokens: 4096
+  timeout: 90
+  retry_attempts: 3
+  retry_delay: 2
+  context_window: 128000
+  output_reserve: 4096
+  safety_margin: 2000
+
+pipeline:
+  max_split_depth: 8
+  stage1:
+    enabled: true
+    package_batch_size: 40
+    max_parallel_requests: 5
+    relevance_levels: ["HIGH", "MEDIUM"]
+  stage2:
+    enabled: true
+    class_batch_size: 120
+    max_parallel_requests: 3
+    categories: ["REQUIRED", "USEFUL"]
+    max_output_classes: 50
+
+evaluation:
+  metrics: [precision, recall_required, recall_useful, recall_overall, f1_score]
+
+paths:
+  annotations_file: "annotations.csv"
+  results_dir: "data/results"
+  logs_dir: "logs"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/pipeline.log"

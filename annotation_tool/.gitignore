@@ -1,0 +1,6 @@
+db/
+__pycache__/
+*.stdout
+*.log
+*.pyc
+~*

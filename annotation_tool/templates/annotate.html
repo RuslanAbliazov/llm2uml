@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Annotate – {{ annotation.sample_id[:8] }}{% endblock %}
+{% block body_class %}annotate-page{% endblock %}
+
+{% block nav_query %}
+{% if annotation.query %}
+<span class="nav-query">{{ annotation.query }}</span>
+{% endif %}
+{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div id="annotation-data"
+     data-sample-id="{{ annotation.sample_id }}"
+     data-central-node="{{ annotation.central_node }}"
+     style="display:none;"></div>
+<script id="entity-metrics-json" type="application/json">{{ entity_metrics | safe }}</script>
+<script id="saved-annotations-json" type="application/json">{{ annotation | tojson | safe }}</script>
+<script id="graph-data-json" type="application/json">{{ graph_data | safe }}</script>
+
+<div class="annotate-layout">
+
+    {# ══ LEFT: Project Structure ══ #}
+    <div class="panel-tree">
+        <div class="panel-header">Project Structure (<span id="entity-list-count">0</span>)</div>
+        <div class="tree-content" id="project-tree">
+            {# Built by JS from node_id package paths #}
+        </div>
+    </div>
+
+    {# ══ CENTER: Diagram ══ #}
+    <div class="panel-diagram">
+        <div class="diagram-area" id="diagram-render-area">
+            <div class="diagram-zoom-wrapper">
+                <div id="diagram-render" class="mermaid"></div>
+            </div>
+        </div>
+        <div class="diagram-zoom-controls">
+            <button id="btn-zoom-in" class="zoom-btn" title="Zoom In (Ctrl/Cmd + Plus)">+</button>
+            <span id="zoom-level-display" class="zoom-level">100%</span>
+            <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out (Ctrl/Cmd + Minus)">−</button>
+            <button id="btn-zoom-reset" class="zoom-btn" title="Reset Zoom (Ctrl/Cmd + 0)">⟲</button>
+        </div>
+    </div>
+
+    {# ══ RIGHT: Annotation Controls ══ #}
+    <div class="panel-controls">
+        <div class="panel-header">Controls</div>
+
+        <div class="ctrl-section diagram-hint">
+            Use sliders to filter, then press "Go to Entity-Level Edit"<br>
+            <small style="opacity: 0.7;">Double-click any class to view code</small>
+        </div>
+
+        <div class="ctrl-section">
+            <span id="phase-badge" class="phase-badge phase-sliders">Diagram Filtering</span>
+        </div>
+
+        <div class="ctrl-section">
+            <div class="ctrl-label">Betweenness Centrality ≥</div>
+            <div class="ctrl-slider-row">
+                <input type="range" id="slider-bc" min="0" max="0.001" step="0.000001" value="0">
+                <span class="slider-value" id="slider-bc-value">0</span>
+            </div>
+        </div>
+
+        <div class="ctrl-section">
+            <div class="ctrl-label">Calls in Code ≥</div>
+            <div class="ctrl-slider-row">
+                <input type="range" id="slider-calls" min="0" max="1" step="0.001" value="0">
+                <span class="slider-value" id="slider-calls-value">0</span>
+            </div>
+        </div>
+
+        <div class="ctrl-section">
+            <span class="entity-counter">
+                <span class="count" id="entity-count">0</span>/<span id="entity-total">0</span> entities visible
+            </span>
+        </div>
+
+        <div class="ctrl-section">
+            <button id="btn-go-entity-edit" class="btn btn-primary btn-sm ctrl-btn-full" disabled>
+                Go to Entity-Level Edit →
+            </button>
+            <button id="btn-back-sliders" class="btn btn-secondary btn-sm ctrl-btn-full" style="display:none;">
+                ← Back to Sliders
+            </button>
+        </div>
+
+        <div id="annotation-toolbar" class="ctrl-annotation-group" style="display:none;">
+            <div class="ctrl-divider"></div>
+            <div class="panel-header" style="border: none; padding-top: 4px;">Annotation</div>
+
+            <div class="ctrl-section">
+                <div class="ctrl-label" id="selected-entity-name">
+                    Click an entity to annotate
+                </div>
+                <div class="ctrl-label-sub" id="selected-entity-info"></div>
+            </div>
+
+            <div class="ctrl-section">
+                <span class="annotation-counter">
+                    <span id="annotation-count">0</span>/<span id="annotation-visible">0</span> annotated
+                </span>
+            </div>
+        </div>
+
+        <div class="ctrl-divider"></div>
+        <div class="ctrl-section">
+            <div class="ctrl-label">Notes</div>
+            <textarea id="notes-input" class="ctrl-notes" placeholder="Optional notes...">{{ annotation.notes or '' }}</textarea>
+        </div>
+
+        <div class="ctrl-section ctrl-actions">
+            <button id="btn-save" class="btn btn-secondary btn-sm" disabled>Save Progress</button>
+            <button id="btn-finalize" class="btn btn-primary btn-sm" disabled>Finalize</button>
+        </div>
+    </div>
+</div>
+
+{# ══ Node annotation context menu ══ #}
+<div id="node-context-menu" class="node-context-menu" style="display:none;">
+    <button class="ctx-btn ctx-required" data-label="required">Required</button>
+    <button class="ctx-btn ctx-useful" data-label="useful">Useful</button>
+    <button class="ctx-btn ctx-irrelevant" data-label="irrelevant">Irrelevant</button>
+    <button class="ctx-btn ctx-clear" data-label="clear">Clear</button>
+</div>
+
+{# ══ Code viewer popup ══ #}
+<div id="code-popup" class="code-popup-overlay" style="display:none;">
+    <div class="code-popup">
+        <div class="code-popup-header">
+            <span class="code-popup-title" id="code-popup-title"></span>
+            <button class="code-popup-close" id="code-popup-close">✕</button>
+        </div>
+        <div class="code-popup-body">
+            <pre><code id="code-popup-content"></code></pre>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/annotate.js') }}"></script>
+{% endblock %}

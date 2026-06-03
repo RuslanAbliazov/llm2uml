@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}All Annotations{% endblock %}
+{% block content %}
+<h2 class="card-title">All Annotations</h2>
+<div style="margin-bottom: 12px;">
+    <a href="{{ url_for('export_annotations') }}" class="btn btn-secondary btn-sm">Export CSV</a>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">← Back</a>
+</div>
+{% if annotations %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Sample ID</th>
+                <th>Annotator</th>
+                <th>Language</th>
+                <th>Status</th>
+                <th>Entities Annotated</th>
+                <th>Template</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ann in annotations %}
+            <tr>
+                <td style="font-family: var(--font-mono); font-size: 12px;">{{ ann.sample_id[:12] }}…</td>
+                <td>{{ ann.annotator or '—' }}</td>
+                <td>{{ ann.language or '—' }}</td>
+                <td>
+                    <span class="status-badge status-{{ ann.status|lower|replace(' ', '-') }}">
+                        {{ ann.status }}
+                    </span>
+                </td>
+                <td style="font-family: var(--font-mono); font-size: 12px;">
+                    {% if ann.entity_annotations is mapping %}
+                        {{ ann.entity_annotations|length }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>{{ '✓' if ann.template else '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card"><p style="color: var(--text-muted);">No annotations yet.</p></div>
+{% endif %}
+{% endblock %}

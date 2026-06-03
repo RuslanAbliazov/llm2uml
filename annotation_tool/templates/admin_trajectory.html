@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+{% block title %}Slider Trajectory{% endblock %}
+
+{% block head %}
+<style>
+    .traj-container {
+        display: flex;
+        gap: 20px;
+        margin-top: 16px;
+    }
+    .traj-sidebar {
+        width: 260px;
+        flex-shrink: 0;
+    }
+    .traj-canvas-wrap {
+        flex: 1;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        position: relative;
+        min-height: 500px;
+    }
+    .traj-canvas-wrap svg {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0; left: 0;
+    }
+    .traj-legend {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+    .traj-legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 3px 0;
+    }
+    .traj-legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .traj-tooltip {
+        position: absolute;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 6px 10px;
+        font-size: 11px;
+        font-family: var(--font-mono);
+        color: var(--text);
+        pointer-events: none;
+        display: none;
+        z-index: 10;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        max-width: 260px;
+    }
+    .traj-step-list {
+        margin-top: 14px;
+        max-height: 300px;
+        overflow-y: auto;
+        font-size: 11px;
+        font-family: var(--font-mono);
+    }
+    .traj-step-list table {
+        font-size: 11px;
+    }
+    .traj-step-list td, .traj-step-list th {
+        padding: 3px 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="card-title">Slider Trajectory Visualization</h2>
+<p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">
+    Visualize how annotators navigated the (Betweenness Centrality, Calls) filter space over time.
+    Each arrow shows a slider adjustment; markers indicate phase transitions.
+</p>
+
+<div class="traj-container">
+    <div class="traj-sidebar">
+        <div class="form-group">
+            <label for="session-select">Annotation Session</label>
+            <select id="session-select" class="form-input">
+                <option value="">— select session —</option>
+                {% for s in sessions %}
+                <option value="{{ s.username }}||{{ s.sample_id }}">
+                    {{ s.username }} · {{ s.sample_id[:10] }}…
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="traj-stats" style="display:none;">
+            <div class="card" style="padding: 12px;">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 8px;">
+                    Session Summary
+                </div>
+                <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.8; font-family: var(--font-mono);">
+                    <div>Slider moves: <strong id="stat-moves">0</strong></div>
+                    <div>Phase switches: <strong id="stat-phases">0</strong></div>
+                    <div>Final BC: <strong id="stat-final-bc">—</strong></div>
+                    <div>Final Calls: <strong id="stat-final-calls">—</strong></div>
+                    <div>Final visible: <strong id="stat-final-vis">—</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="traj-legend">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px;">
+                Legend
+            </div>
+            <div class="traj-legend-item">
+                <div class="traj-legend-dot" style="background: #3b82f6;"></div>
+                <span>Slider move (BC source)</span>
+            </div>
+            <div class="traj-legend-item">
+                <div class="traj-legend-dot" style="background: #8b5cf6;"></div>
+                <span>Slider move (Calls source)</span>
+            </div>
+            <div class="traj-legend-item">
+                <div class="traj-legend-dot" style="background: #16a34a; border: 2px solid #16a34a;"></div>
+                <span>Entered entity edit</span>
+            </div>
+            <div class="traj-legend-item">
+                <div class="traj-legend-dot" style="background: #f59e0b;"></div>
+                <span>Returned to sliders</span>
+            </div>
+            <div class="traj-legend-item">
+                <span style="color: var(--text-muted); font-size: 14px; width: 12px; text-align: center;">①</span>
+                <span>Start point</span>
+            </div>
+        </div>
+
+        <div id="traj-step-list" class="traj-step-list" style="display:none;">
+            <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px;">
+                Step Sequence
+            </div>
+            <table>
+                <thead><tr><th>#</th><th>BC</th><th>Calls</th><th>Type</th></tr></thead>
+                <tbody id="step-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="traj-canvas-wrap" id="canvas-wrap">
+        <svg id="traj-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#3b82f6" opacity="0.7"/>
+                </marker>
+                <marker id="arrow-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                    <polygon points="0 0, 8 3, 0 6" fill="#8b5cf6" opacity="0.7"/>
+                </marker>
+            </defs>
+        </svg>
+        <div class="traj-tooltip" id="traj-tooltip"></div>
+        <div id="canvas-empty" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color: var(--text-muted); font-size: 13px;">
+            Select a session to visualize
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 16px;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-sm">← Back to Admin</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function($) {
+    'use strict';
+
+    var PADDING = { top: 40, right: 40, bottom: 50, left: 60 };
+
+    $('#session-select').on('change', function() {
+        var val = $(this).val();
+        if (!val) {
+            clearCanvas();
+            return;
+        }
+        var parts = val.split('||');
+        loadTrajectory(parts[0], parts[1]);
+    });
+
+    function clearCanvas() {
+        $('#traj-svg').find('.traj-drawn').remove();
+        $('#canvas-empty').show();
+        $('#traj-stats, #traj-step-list').hide();
+    }
+
+    function loadTrajectory(username, sampleId) {
+        $.getJSON('/api/admin/trajectory_data', {
+            username: username,
+            sample_id: sampleId
+        }, function(resp) {
+            if (!resp.events || resp.events.length === 0) {
+                clearCanvas();
+                $('#canvas-empty').text('No slider events for this session').show();
+                return;
+            }
+            renderTrajectory(resp.events);
+        });
+    }
+
+    function renderTrajectory(events) {
+        var svg = $('#traj-svg');
+        svg.find('.traj-drawn').remove();
+        $('#canvas-empty').hide();
+
+        // Extract (bc, calls) waypoints from events
+        var points = [];
+        var bc = 0, calls = 0;
+
+        for (var i = 0; i < events.length; i++) {
+            var e = events[i];
+            var d = e.event_data || {};
+            var type = e.event_type;
+
+            if (type === 'slider_move') {
+                bc = d.bc !== undefined ? d.bc : bc;
+                calls = d.calls !== undefined ? d.calls : calls;
+                points.push({
+                    bc: bc, calls: calls,
+                    type: 'slider_' + (d.source || 'unknown'),
+                    visible: d.visible_entities,
+                    ts: e.timestamp
+                });
+            } else if (type === 'phase_enter_entity_edit') {
+                bc = d.bc_threshold !== undefined ? d.bc_threshold : bc;
+                calls = d.calls_threshold !== undefined ? d.calls_threshold : calls;
+                points.push({
+                    bc: bc, calls: calls,
+                    type: 'enter_edit',
+                    visible: d.visible_entities,
+                    ts: e.timestamp
+                });
+            } else if (type === 'phase_back_to_sliders') {
+                points.push({
+                    bc: bc, calls: calls,
+                    type: 'back_sliders',
+                    ts: e.timestamp
+                });
+            } else if (type === 'session_start') {
+                bc = d.restored_bc || 0;
+                calls = d.restored_calls || 0;
+                points.push({
+                    bc: bc, calls: calls,
+                    type: 'start',
+                    ts: e.timestamp
+                });
+            }
+        }
+
+        if (points.length === 0) {
+            $('#canvas-empty').text('No trajectory points found').show();
+            return;
+        }
+
+        // Compute axis bounds
+        var maxBc = Math.max.apply(null, points.map(function(p){ return p.bc; }));
+        var maxCalls = Math.max.apply(null, points.map(function(p){ return p.calls; }));
+        maxBc = Math.max(maxBc, 0.1);   // ensure non-zero range
+        maxCalls = Math.max(maxCalls, 1);
+        // Add 10% padding to data range
+        maxBc = Math.ceil(maxBc * 11) / 10;
+        maxCalls = Math.ceil(maxCalls * 1.1);
+
+        var wrap = $('#canvas-wrap');
+        var W = wrap.width();
+        var H = wrap.height();
+        var plotW = W - PADDING.left - PADDING.right;
+        var plotH = H - PADDING.top - PADDING.bottom;
+
+        function xScale(v) { return PADDING.left + (v / maxBc) * plotW; }
+        function yScale(v) { return PADDING.top + plotH - (v / maxCalls) * plotH; }
+
+        var g = $(svgEl('g')).attr('class', 'traj-drawn');
+
+        // Grid lines
+        for (var gi = 0; gi <= 5; gi++) {
+            var gx = PADDING.left + (gi / 5) * plotW;
+            var gy = PADDING.top + (gi / 5) * plotH;
+            g.append($(svgEl('line')).attr({
+                x1: gx, y1: PADDING.top, x2: gx, y2: PADDING.top + plotH,
+                stroke: 'var(--border-faint)', 'stroke-width': 1
+            }));
+            g.append($(svgEl('line')).attr({
+                x1: PADDING.left, y1: gy, x2: PADDING.left + plotW, y2: gy,
+                stroke: 'var(--border-faint)', 'stroke-width': 1
+            }));
+            // X labels
+            g.append($(svgEl('text')).attr({
+                x: gx, y: PADDING.top + plotH + 16,
+                'text-anchor': 'middle', 'font-size': 10,
+                fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)'
+            }).text((maxBc * gi / 5).toFixed(2)));
+            // Y labels
+            g.append($(svgEl('text')).attr({
+                x: PADDING.left - 8, y: gy + 4,
+                'text-anchor': 'end', 'font-size': 10,
+                fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)'
+            }).text(Math.round(maxCalls * (5 - gi) / 5)));
+        }
+
+        // Axis labels
+        g.append($(svgEl('text')).attr({
+            x: PADDING.left + plotW / 2, y: H - 6,
+            'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600,
+            fill: 'var(--text-secondary)', 'font-family': 'var(--font-mono)'
+        }).text('Betweenness Centrality'));
+        g.append($(svgEl('text')).attr({
+            x: 14, y: PADDING.top + plotH / 2,
+            'text-anchor': 'middle', 'font-size': 12, 'font-weight': 600,
+            fill: 'var(--text-secondary)', 'font-family': 'var(--font-mono)',
+            transform: 'rotate(-90, 14, ' + (PADDING.top + plotH / 2) + ')'
+        }).text('Entity Calls'));
+
+        // Axis border
+        g.append($(svgEl('rect')).attr({
+            x: PADDING.left, y: PADDING.top, width: plotW, height: plotH,
+            fill: 'none', stroke: 'var(--border)', 'stroke-width': 1
+        }));
+
+        // Draw arrows between consecutive points
+        for (var i = 1; i < points.length; i++) {
+            var p0 = points[i - 1];
+            var p1 = points[i];
+            var x0 = xScale(p0.bc), y0 = yScale(p0.calls);
+            var x1 = xScale(p1.bc), y1 = yScale(p1.calls);
+
+            // Skip zero-length segments
+            var dist = Math.sqrt((x1-x0)*(x1-x0) + (y1-y0)*(y1-y0));
+            if (dist < 2) continue;
+
+            var markerColor = p1.type === 'slider_calls' ? 'arrow-purple' : 'arrow-blue';
+
+            g.append($(svgEl('line')).attr({
+                x1: x0, y1: y0, x2: x1, y2: y1,
+                stroke: p1.type === 'slider_calls' ? '#8b5cf6' : '#3b82f6',
+                'stroke-width': 1.5,
+                'stroke-opacity': 0.5,
+                'marker-end': 'url(#' + markerColor + ')'
+            }));
+        }
+
+        // Draw points
+        for (var i = 0; i < points.length; i++) {
+            var p = points[i];
+            var cx = xScale(p.bc);
+            var cy = yScale(p.calls);
+            var color, r;
+
+            if (p.type === 'start') {
+                color = '#94a3b8'; r = 7;
+            } else if (p.type === 'enter_edit') {
+                color = '#16a34a'; r = 8;
+            } else if (p.type === 'back_sliders') {
+                color = '#f59e0b'; r = 7;
+            } else if (p.type === 'slider_calls') {
+                color = '#8b5cf6'; r = 4;
+            } else {
+                color = '#3b82f6'; r = 4;
+            }
+
+            var circle = $(svgEl('circle')).attr({
+                cx: cx, cy: cy, r: r,
+                fill: color, 'fill-opacity': 0.85,
+                stroke: '#fff', 'stroke-width': 1.5,
+                'data-idx': i,
+                style: 'cursor:pointer;'
+            });
+            g.append(circle);
+
+            // Step number on large markers
+            if (r >= 7) {
+                g.append($(svgEl('text')).attr({
+                    x: cx, y: cy + 3.5,
+                    'text-anchor': 'middle', 'font-size': 8, 'font-weight': 700,
+                    fill: '#fff', 'pointer-events': 'none',
+                    'font-family': 'var(--font-mono)'
+                }).text(i + 1));
+            }
+        }
+
+        svg.append(g);
+
+        // Tooltip on hover
+        var $tooltip = $('#traj-tooltip');
+        svg.find('circle').on('mouseenter', function(ev) {
+            var idx = parseInt($(this).attr('data-idx'));
+            var p = points[idx];
+            var html = '<strong>#' + (idx + 1) + '</strong> ' + p.type + '<br>' +
+                       'BC: ' + p.bc.toFixed(2) + ' · Calls: ' + p.calls + '<br>';
+            if (p.visible !== undefined) html += 'Visible: ' + p.visible + '<br>';
+            html += '<span style="color:var(--text-muted);">' + (p.ts || '').slice(11, 23) + '</span>';
+            $tooltip.html(html).css({
+                left: ev.offsetX + 16,
+                top: ev.offsetY - 10,
+                display: 'block'
+            });
+        }).on('mouseleave', function() {
+            $tooltip.hide();
+        });
+
+        // Update stats
+        var sliderMoves = points.filter(function(p) { return p.type.indexOf('slider_') === 0; }).length;
+        var phaseSwitches = points.filter(function(p) { return p.type === 'enter_edit' || p.type === 'back_sliders'; }).length;
+        var last = points[points.length - 1];
+        $('#stat-moves').text(sliderMoves);
+        $('#stat-phases').text(phaseSwitches);
+        $('#stat-final-bc').text(last.bc.toFixed(2));
+        $('#stat-final-calls').text(last.calls);
+        $('#stat-final-vis').text(last.visible !== undefined ? last.visible : '—');
+        $('#traj-stats').show();
+
+        // Step table
+        var tbody = $('#step-table-body').empty();
+        for (var i = 0; i < points.length; i++) {
+            var p = points[i];
+            var typeLabel = p.type.replace('slider_', '▸ ').replace('enter_edit', '✓ edit').replace('back_sliders', '↩ sliders').replace('start', '● start');
+            tbody.append(
+                '<tr><td>' + (i+1) + '</td><td>' + p.bc.toFixed(2) + '</td><td>' + p.calls + '</td><td>' + typeLabel + '</td></tr>'
+            );
+        }
+        $('#traj-step-list').show();
+    }
+
+    // Helper: create SVG element in the SVG namespace
+    function svgEl(tag) {
+        return document.createElementNS('http://www.w3.org/2000/svg', tag);
+    }
+
+})(jQuery);
+</script>
+{% endblock %}
